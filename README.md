@@ -75,11 +75,13 @@ macOS récent n’est pas proposé à un utilisateur sous Catalina ou High Sierr
 Une erreur réseau est signalée comme une vérification indisponible.
 
 Cette vérification dépend des informations de compatibilité publiées avec chaque
-release. Les futures variantes High Sierra et Catalina restent à construire et
-à vérifier ; elles ne sont pas encore produites par le workflow actuel.
+release. Les variantes Intel High Sierra et Catalina sont disponibles et déclarées
+pour les versions testées : **10.13.6** et **10.15.8**, respectivement.
 
 La mise à jour de **yt-dlp** utilise un bouton distinct : le filtrage de compatibilité
-décrit ici concerne les paquets **KLMP3**.
+décrit ici concerne les paquets **KLMP3**. Sous macOS antérieur à 10.15, la mise
+à jour autonome de yt-dlp est désactivée ; utilisez un nouveau paquet KLMP3 compatible
+pour mettre à jour cet outil.
 
 ---
 
@@ -87,15 +89,17 @@ décrit ici concerne les paquets **KLMP3**.
 
 ## 💾 Applications standalone (recommandé)
 
-Version **2.10.8** : les paquets ci-dessous seront disponibles après réussite
-des builds et publication de la release.
+Version **2.10.8** : les paquets sont disponibles dans la
+[release v2.10.8](https://github.com/mrklm/klmp3/releases/tag/v2.10.8).
 
 - 🐧 **Linux**
   - [KLMP3-2.10.8-linux-x86_64.AppImage](https://github.com/mrklm/klmp3/releases)
   - [KLMP3-2.10.8-linux-x86_64.tar.gz](https://github.com/mrklm/klmp3/releases)
   
-- 🍎 **macOS**
-  - [KLMP3-2.10.8-macOS-x86_64.dmg](https://github.com/mrklm/klmp3/releases)
+- 🍎 **macOS Intel (x86_64)**
+  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
+  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-catalina.dmg) : version validée et déclarée **10.15.8**.
+  - [High Sierra — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-high-sierra.dmg) : version validée et déclarée **10.13.6**.
 
 - 🪟 **Windows**  
   - [KLMP3-v2.10.8-windows-x86_64.zip](https://github.com/mrklm/klmp3/releases)
