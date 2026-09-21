@@ -108,7 +108,7 @@ Version **2.10.8** : les paquets sont disponibles dans la
 
 ## 🧰 Fonctionnalités
 
-🪠 Extraction audio YouTube, Twitch VOD, lecteurs Audiomeans et Podcasts web (notamment Blast et Radio France)
+🪠 Extraction audio YouTube, Twitch VOD, lecteurs Audiomeans et Podcasts web (type Radio France)
 
 📟️ Conversion des imports au choix en MP3, M4A, OPUS, FLAC, OGG, WAV
 
