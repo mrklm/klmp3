@@ -1159,7 +1159,7 @@ class App(tk.Tk):
 
         ttk.Label(
             row_fetch_cover,
-            text="(Extrait/recadre/insère la pochette + playlist: cover.jpg à la racine)"
+            text="(Extrait/recadre/insère la pochette + playlist/série : cover.jpg à la racine)"
         ).pack(side="left", padx=(10, 0))
 
 
@@ -1857,6 +1857,23 @@ class App(tk.Tk):
         self.log("🏷️ Métadonnées intégrées : " + (", ".join(summary) or "aucun champ renseigné"))
         return meta
 
+    def _write_folder_cover(self, folder: str, jpeg_bytes: bytes) -> None:
+        """Écrit cover.jpg dans le dossier (une fois par téléchargement, remplace l'existant)."""
+        done = getattr(self, "_cover_dirs_written", None)
+        if done is None:
+            done = self._cover_dirs_written = set()
+        key = os.path.abspath(folder)
+        if key in done:
+            return
+        cover_path = os.path.join(folder, "cover.jpg")
+        try:
+            with open(cover_path, "wb") as f:
+                f.write(jpeg_bytes)
+            done.add(key)
+            self.log(f"🖼️ Pochette : cover.jpg écrit ({cover_path})")
+        except Exception as e:
+            self.log(f"🖼️ Pochette : impossible d’écrire cover.jpg ({e})")
+
     def _apply_download_meta(self, final_path: str) -> None:
         meta = self._run_meta
         if not meta or not final_path:
@@ -2167,6 +2184,7 @@ class App(tk.Tk):
             limit_n = 0
 
         self._run_playlist_items = self._playlist_items_for_run(u, dl_mode, limit_on, limit_n)
+        self._cover_dirs_written = set()
 
         try:
             self._run_meta = self._snapshot_download_meta()
@@ -2537,6 +2555,11 @@ class App(tk.Tk):
 
         if self.stop_flag.is_set():
             return False, "⏹️ Annulé par l’utilisateur"
+        # Dossier « album » (playlist/série) où écrire cover.jpg ; jamais pour un fichier seul
+        album_dir = None
+        if audio_info and "_klmp3_album_dir" in audio_info:
+            audio_info = dict(audio_info)
+            album_dir = audio_info.pop("_klmp3_album_dir")
         if audio_info is None and platform not in ("youtube", "twitch"):
             audio_info = resolve_audiomeans(url, self.log)
             if audio_info:
@@ -2574,6 +2597,7 @@ class App(tk.Tk):
                     item.setdefault("album", audio_info["title"])
                 if multiple_files:
                     item["title"] = f"{index:0{max(2, len(str(len(entries))))}d} - {item['title']}"
+                    item["_klmp3_album_dir"] = outdir
                 ok, message = self._pipeline_download_and_convert(
                     url, outdir, fmt, "web_podcast", DL_MODE_SINGLE, False, 0, audio_info=item)
                 if not ok:
@@ -2589,6 +2613,9 @@ class App(tk.Tk):
         if platform == "youtube" and dl_mode == DL_MODE_PLAYLIST:
             self.log("📁 Préparation du dossier de playlist…")
             url_outdir = self._ensure_playlist_subdir(outdir, url)
+
+        if platform == "youtube" and dl_mode == DL_MODE_PLAYLIST:
+            album_dir = url_outdir
 
         # Template nom de fichier
         if platform == "youtube" and dl_mode == DL_MODE_PLAYLIST:
@@ -2711,6 +2738,8 @@ class App(tk.Tk):
             try:
                 run_meta = getattr(self, "_run_meta", None)
                 custom_cover = bool(run_meta and run_meta["cover"])
+                if custom_cover and album_dir:
+                    self._write_folder_cover(album_dir, run_meta["cover"])
                 if platform in ("youtube", "audiomeans", "web_podcast") and bool(self.fetch_cover_var.get()) and not custom_cover:
 
                     if self.stop_flag.is_set():
@@ -2727,15 +2756,9 @@ class App(tk.Tk):
 
                         if jpeg_bytes:
 
-                            # (optionnel mais utile) playlist : écrire un cover.jpg au niveau du dossier de playlist
-                            if platform == "youtube" and dl_mode == DL_MODE_PLAYLIST:
-                                try:
-                                    cover_path = os.path.join(url_outdir, "cover.jpg")
-                                    with open(cover_path, "wb") as f:
-                                        f.write(jpeg_bytes)
-                                    self.log(f"🖼️ Pochette : cover.jpg écrit ({cover_path})")
-                                except Exception as e:
-                                    self.log(f"🖼️ Pochette : impossible d’écrire cover.jpg ({e})")
+                            # Playlist / série : cover.jpg à la racine du dossier
+                            if album_dir:
+                                self._write_folder_cover(album_dir, jpeg_bytes)
 
                             try:
                                 ok_cover = self._embed_cover_into_audio(final_path, jpeg_bytes)

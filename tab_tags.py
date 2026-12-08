@@ -614,6 +614,15 @@ class TagsTab:
                 except Exception:
                     pass
 
+            # Plusieurs fichiers : conserver la couverture en cover.jpg dans le dossier de sortie
+            if cover_tmp and total >= 2:
+                try:
+                    import shutil
+                    shutil.copyfile(cover_tmp, os.path.join(outdir, "cover.jpg"))
+                    app_log(f"🖼️ cover.jpg écrit ({os.path.join(outdir, 'cover.jpg')})")
+                except Exception as e:
+                    app_log(f"⚠️ Impossible d’écrire cover.jpg : {e}")
+
             ui_done(True, f"Terminé.\n\nFichiers générés dans :\n{outdir}")
 
         finally:

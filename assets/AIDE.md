@@ -164,6 +164,9 @@ Année 📅
 2. Choisir une image (JPG / PNG)  
 3. Appliquer les métadonnées  
 
+Avec plusieurs fichiers, la couverture est aussi enregistrée en cover.jpg  
+dans le dossier de sortie.
+
 ---
 
 📁 Dossier de sortie
@@ -218,6 +221,8 @@ pour saisir les valeurs manuellement.
 à la fin de l’extraction et de la conversion. Les champs vides ne remplacent rien.  
 → si « Ajouter une couverture » est coché dans l’onglet Métadonnées,  
 cette couverture remplace la pochette YouTube (MP3 et M4A).  
+→ pour une playlist ou une série, la pochette est aussi conservée en cover.jpg  
+à la racine du dossier (pas pour un fichier seul).  
 → formats : MP3, M4A, FLAC, OGG, OPUS (WAV non pris en charge).
 
 ---
