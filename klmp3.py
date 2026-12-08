@@ -91,7 +91,7 @@ NORM_MODE_PRECISE = "Précis (LUFS / TP / LRA)"
 # Bibli de thèmes (issus de Garage)
 
 # --- Version de l'application (utilisée pour le titre + vérification MAJ) ---
-APP_VERSION = "2.10.8"
+APP_VERSION = "2.10.9"
 __version__ = APP_VERSION
 
 # --- Dépôt GitHub (release) pour la vérification MAJ ---
@@ -2040,9 +2040,13 @@ class App(tk.Tk):
             return
 
         # Si l'utilisateur a demandé l'arrêt, on ne traite pas ça comme une "erreur"
-        if msg.strip().startswith("⏹️") or "Arrêté par l’utilisateur" in msg or "Annulé" in msg:
+        # (l'échec du processus tué par l'arrêt ne doit pas proposer de mise à jour yt-dlp)
+        user_stopped = self.stop_flag.is_set()
+        if user_stopped or msg.strip().startswith("⏹️") or "Arrêté par l’utilisateur" in msg or "Annulé" in msg:
             self._last_download_error_msg = ""
             self._last_download_error_kind = ""
+            if user_stopped:
+                msg = "Arrêté par l’utilisateur."
             self.log("⏹️ " + msg)
             messagebox.showinfo("Arrêt", msg)
             return
