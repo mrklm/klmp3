@@ -86,16 +86,15 @@ def ask_excluded(parent, entries, excluded, colors: dict):
         elif event.delta:
             canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
 
+    # Liaison sur la fenêtre (et ses enfants), sans toucher à la molette globale de l'app
     for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-        win.bind_all(seq, on_wheel)
+        win.bind(seq, on_wheel)
 
     bottom = ttk.Frame(win)
     bottom.pack(fill="x", padx=10, pady=(0, 10))
 
     def close(value):
         result["value"] = value
-        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-            win.unbind_all(seq)
         win.grab_release()
         win.destroy()
 

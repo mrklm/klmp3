@@ -20,6 +20,10 @@ Ajouté
 - Options : « Intégrer les métadonnées au téléchargement » applique les champs de l’onglet Métadonnées (et sa couverture si cochée) aux fichiers téléchargés ; WAV non pris en charge.
 - Pochette : cover.jpg conservé à la racine des playlists, des séries de podcasts et du dossier de l’onglet Métadonnées (plusieurs fichiers) ; jamais pour un fichier seul.
 
+Modifié
+
+- Onglets : barre de défilement fine à droite lorsque le contenu dépasse la fenêtre (molette prise en charge) ; journal à hauteur minimale réduite.
+
 ---
 
 [2.10.9] – 2026-12-08

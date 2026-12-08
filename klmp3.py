@@ -25,6 +25,7 @@ from audiomeans import is_audiomeans, resolve as resolve_audiomeans
 from web_podcast import resolve as resolve_web_podcast
 from playlist_ignore import ask_excluded, build_playlist_items, entries_from_info
 from download_tags import tags_for_file, write_tags
+from scroll_tab import ScrollableTab, install_wheel, setup_thin_scrollbar_style, theme_thin_scrollbar
 import threading
 import subprocess
 import random
@@ -744,7 +745,7 @@ class App(tk.Tk):
         self._check_app_update_on_startup()
 
         # Onglet par défaut : Général
-        self.nb.select(self.tab_general)
+        self.nb.select(self._scroll_tabs["general"].outer)
 
     # ---------------- UI ----------------
 
@@ -752,6 +753,7 @@ class App(tk.Tk):
         pad = {"padx": 10, "pady": 8}
 
         self._setup_styles()
+        setup_thin_scrollbar_style(self.style)
 
         # Logo + Theme selector (hors onglets)
         self._build_logo_and_theme_selector()
@@ -760,17 +762,21 @@ class App(tk.Tk):
         self.nb = ttk.Notebook(self)
         self.nb.pack(fill="both", expand=True, padx=10, pady=(4, 10))
 
-        self.tab_general = ttk.Frame(self.nb)
-        self.tab_options = ttk.Frame(self.nb)
-        self.tab_convert = ttk.Frame(self.nb)  
-        self.tab_tags = ttk.Frame(self.nb)
+        # Onglets défilants : barre fine à droite si le contenu dépasse
+        # (l'Aide a déjà son propre défilement)
+        self._scroll_tabs = {name: ScrollableTab(self.nb) for name in ("general", "tags", "convert", "options")}
+        self.tab_general = self._scroll_tabs["general"].inner
+        self.tab_tags = self._scroll_tabs["tags"].inner
+        self.tab_convert = self._scroll_tabs["convert"].inner
+        self.tab_options = self._scroll_tabs["options"].inner
         self.tab_help = ttk.Frame(self.nb)
 
-        self.nb.add(self.tab_general, text="Général")
-        self.nb.add(self.tab_tags, text="Métadonnées")
-        self.nb.add(self.tab_convert, text="Conversion")
-        self.nb.add(self.tab_options, text="Options")
+        self.nb.add(self._scroll_tabs["general"].outer, text="Général")
+        self.nb.add(self._scroll_tabs["tags"].outer, text="Métadonnées")
+        self.nb.add(self._scroll_tabs["convert"].outer, text="Conversion")
+        self.nb.add(self._scroll_tabs["options"].outer, text="Options")
         self.nb.add(self.tab_help, text="Aide")
+        install_wheel(self, list(self._scroll_tabs.values()))
 
 
 
@@ -916,7 +922,8 @@ class App(tk.Tk):
         # Log
         self.frm_log = ttk.LabelFrame(self.tab_general, text="Journal")
         self.frm_log.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.txt = tk.Text(self.frm_log, wrap="word", height=17, borderwidth=0, highlightthickness=0)
+        # Hauteur minimale réduite : le journal s’agrandit pour remplir l’espace disponible
+        self.txt = tk.Text(self.frm_log, wrap="word", height=5, borderwidth=0, highlightthickness=0)
         self.txt.pack(fill="both", expand=True, padx=10, pady=10)
         self.txt.configure(state="disabled")
 
@@ -1188,7 +1195,7 @@ class App(tk.Tk):
         ).pack(side="left")
         ttk.Label(
             row_m3,
-            text="(champs de l’onglet Métadonnées ; couverture si « Ajouter une couverture » est coché)"
+            text="(champs et couverture de l’onglet Métadonnées)"
         ).pack(side="left", padx=(10, 0))
 
 
@@ -1536,6 +1543,10 @@ class App(tk.Tk):
         self.style.configure("TCombobox", fieldbackground=FIELD, foreground=FIELD_FG)
 
         self.txt.configure(bg=FIELD, fg=FIELD_FG, insertbackground=ACCENT)
+
+        for tab in getattr(self, "_scroll_tabs", {}).values():
+            tab.set_background(BG)
+        theme_thin_scrollbar(self.style, trough=BG, thumb=ACCENT)
 
         try:
             self.style.configure("TNotebook", background=BG, borderwidth=0)
@@ -2137,7 +2148,7 @@ class App(tk.Tk):
 
     def start(self):
         # (Option UX) Toujours revenir sur Général quand on démarre (pour voir le journal)
-        self.nb.select(self.tab_general)
+        self.nb.select(self._scroll_tabs["general"].outer)
 
         base_out = self.outdir_var.get().strip()
         if not base_out:
