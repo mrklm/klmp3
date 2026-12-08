@@ -30,6 +30,9 @@ d’extraire le son de contenus en ligne.
 4. KLmp3 convertit vers le format choisi (mp3 par défaut) ⚙️  
 5. Vous obtenez un fichier audio final 📦️
 
+📜 Si la fenêtre est trop petite pour tout afficher, une barre de défilement
+fine apparaît à droite de l’onglet (molette de la souris prise en charge).
+
 ---
 
 🎬 Extraire le son d’un contenu unique
@@ -65,7 +68,7 @@ La sélection est réinitialisée à chaque changement d’URL.
 Chaque élément est :  
 - téléchargé séparément 🔼  
 - converti individuellement ⚙️  
-- annulable à tout moment ⛔  
+- annulable à tout moment ⛔ (un arrêt volontaire n’est pas traité comme une erreur)  
 - rangé dans le dossier prévu pour la playlist 📂
 
 Pour les Podcasts web, le sous-dossier et la numérotation sont utilisés seulement
@@ -134,7 +137,9 @@ choix du type de normalisation dans l'onglet options ⚙️
 
 🏷️ Métadonnées audio (tags)
 
-💡 Cette partie concerne les fichiers audio existants 💡
+💡 Cette partie concerne les fichiers audio existants 💡  
+💡 Pour appliquer ces champs pendant un téléchargement :  
+Options → « Intégrer les métadonnées au téléchargement » (voir plus bas)
 
 ---
 
@@ -149,6 +154,7 @@ Année 📅
 🧭 Procédure  
 1. Onglet Métadonnées  
 2. Ajouter un ou plusieurs fichiers audio  
+   (Ctrl + clic : ajouter/retirer un fichier, Maj + clic : sélectionner une plage)  
 3. Modifier les champs souhaités  
 4. Cliquer sur ✅ Appliquer  
 
@@ -160,12 +166,26 @@ Année 📅
 👉 Intégrer une image de couverture dans le fichier audio
 
 🧭 Procédure  
-1. Cocher “Appliquer la couverture”  
+1. Cocher “Ajouter une couverture”  
 2. Choisir une image (JPG / PNG)  
 3. Appliquer les métadonnées  
 
 Avec plusieurs fichiers, la couverture est aussi enregistrée en cover.jpg  
 dans le dossier de sortie.
+
+---
+
+🔁 Convertir des fichiers existants
+
+🎯 Objectif  
+👉 Changer le format de fichiers audio ou vidéo déjà présents sur l’ordinateur
+
+🧭 Procédure  
+1. Onglet Conversion  
+2. « Sélectionnez fichier(s) » (Ctrl + clic ou Maj + clic pour en choisir plusieurs)  
+3. Choisir le type de conversion et, si besoin, « Sélectionner destination »  
+4. Options : Normaliser, Conserver les métadonnées, Supprimer la source après conversion  
+5. Cliquer sur Convertir  
 
 ---
 
@@ -246,7 +266,8 @@ Le bouton Télécharger est activé uniquement si un paquet compatible est confi
 Une nouvelle version destinée à un autre système ne vous est pas proposée.
 En cas de problème réseau, la vérification est indiquée comme indisponible.
 
-Les variantes High Sierra et Catalina restent à préparer et à vérifier.
+Les variantes Intel High Sierra (10.13.6) et Catalina (10.15.8) sont disponibles
+et déclarées pour les versions testées.
 
 Ce contrôle concerne KLMP3. La mise à jour de yt-dlp est une fonction distincte.
 
@@ -268,7 +289,9 @@ Un bouton permet de mettre à jour yt-dlp directement depuis l’onglet Options.
 🎧 Une URL → un épisode ou une série, selon le mode choisi
 🧹 Nettoyage automatique  
 ⛔ Annulation sans risque  
-🏷️ Métadonnées récupérées lorsque disponibles, et modifiables dans leur onglet
+🏷️ Métadonnées récupérées lorsque disponibles, modifiables dans leur onglet,
+   et intégrables au téléchargement (option)
+🚫 Playlist YouTube : « Ignorer » pour écarter des titres
 
 ✨ KLmp3 s’occupe de la technique, vous profitez du son ✨
 

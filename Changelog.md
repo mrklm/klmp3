@@ -23,6 +23,7 @@ Ajouté
 Modifié
 
 - Onglets : barre de défilement fine à droite lorsque le contenu dépasse la fenêtre (molette prise en charge) ; journal à hauteur minimale réduite.
+- Aide et README actualisés : bouton Ignorer, métadonnées au téléchargement, cover.jpg, onglet Conversion, multi-sélection.
 
 ---
 

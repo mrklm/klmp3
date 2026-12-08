@@ -89,20 +89,20 @@ pour mettre à jour cet outil.
 
 ## 💾 Applications standalone (recommandé)
 
-Version **2.10.8** : les paquets sont disponibles dans la
-[release v2.10.8](https://github.com/mrklm/klmp3/releases/tag/v2.10.8).
+Version **2.10.10** : les paquets sont disponibles dans la
+[release v2.10.10](https://github.com/mrklm/klmp3/releases/tag/v2.10.10).
 
 - 🐧 **Linux**
-  - [KLMP3-2.10.8-linux-x86_64.AppImage](https://github.com/mrklm/klmp3/releases)
-  - [KLMP3-2.10.8-linux-x86_64.tar.gz](https://github.com/mrklm/klmp3/releases)
+  - [KLMP3-2.10.10-linux-x86_64.AppImage](https://github.com/mrklm/klmp3/releases)
+  - [KLMP3-2.10.10-linux-x86_64.tar.gz](https://github.com/mrklm/klmp3/releases)
   
 - 🍎 **macOS Intel (x86_64)**
-  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
-  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-catalina.dmg) : version validée et déclarée **10.15.8**.
-  - [High Sierra — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-high-sierra.dmg) : version validée et déclarée **10.13.6**.
+  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
+  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64-catalina.dmg) : version validée et déclarée **10.15.8**.
+  - [High Sierra — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64-high-sierra.dmg) : version validée et déclarée **10.13.6**.
 
 - 🪟 **Windows**  
-  - [KLMP3-v2.10.8-windows-x86_64.zip](https://github.com/mrklm/klmp3/releases)
+  - [KLMP3-v2.10.10-windows-x86_64.zip](https://github.com/mrklm/klmp3/releases)
 
 ---         
 
@@ -114,21 +114,25 @@ Version **2.10.8** : les paquets sont disponibles dans la
 
 🔧 Options de normalisation avancées
 
-📷️ Option de récupération du visuel associé au fichier
+📷️ Option de récupération du visuel associé au fichier (cover.jpg conservé à la racine des playlists et séries)
 
 🗃️ Choix de telechargement: un fichier ou playlist entière
 
 ⚠️ Option nombre de fichiers maximum dans une playlist
 
+🚫 Playlists YouTube : bouton « Ignorer » pour décocher des titres, les autres étant numérotés à la suite
+
 📁 Dossier de sortie personnalisable dans l’onglet Général
 
 🗂️ Podcasts web : sous-dossier de série et numérotation si plusieurs épisodes sont sélectionnés
 
-🐚 Onglet de conversion de fichiers 
+🐚 Onglet de conversion de fichiers (sélection multiple par Ctrl/Maj + clic)
+
+🏷️ Onglet Métadonnées (tags, pochette) et option d’intégration des métadonnées au téléchargement
 
 🏳️‍🌈 Thèmes variés: sombres, clairs et rigolos.
 
-📺️ Interface graphique légère (Tkinter pur)
+📺️ Interface graphique légère (Tkinter pur), avec barre de défilement si la fenêtre est trop petite
 
 🦏 Détection robuste de ffmpeg / ffprobe (PATH ou tools/)
 
