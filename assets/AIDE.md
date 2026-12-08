@@ -266,7 +266,7 @@ Le bouton Télécharger est activé uniquement si un paquet compatible est confi
 Une nouvelle version destinée à un autre système ne vous est pas proposée.
 En cas de problème réseau, la vérification est indiquée comme indisponible.
 
-Les variantes Intel High Sierra (10.13.6) et Catalina (10.15.8 à 11.7.10, Big Sur)
+Les variantes Intel High Sierra (10.13.6) et Catalina (10.15.8 à 14.8.7)
 sont disponibles et déclarées pour les versions testées.
 
 Ce contrôle concerne KLMP3. La mise à jour de yt-dlp est une fonction distincte.
