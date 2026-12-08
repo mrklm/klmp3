@@ -1,4 +1,4 @@
-![Version](https://img.shields.io/badge/version-2.10.9-blue)
+![Version](https://img.shields.io/badge/version-2.10.10-blue)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)

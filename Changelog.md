@@ -8,6 +8,14 @@ Le format est inspiré de Keep a Changelog et le versionnement suit une logique 
 
 ---
 
+[2.10.10] – 2026-12-08
+
+Corrigé
+
+- Linux : sélection multiple de fichiers dans Métadonnées et Conversion, via le sélecteur natif (zenity ou kdialog), avec repli sur le dialogue Tk.
+
+---
+
 [2.10.9] – 2026-12-08
 
 Corrigé

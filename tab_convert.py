@@ -11,6 +11,8 @@ import json
 import tkinter as tk
 from tkinter import ttk, filedialog
 
+from file_dialogs import ask_open_files
+
 
 def _format_size(num_bytes: int) -> str:
     try:
@@ -351,11 +353,12 @@ class ConvertTab(ttk.Frame):
     # ---------------- Files UI ----------------
 
     def _select_files(self):
-        paths = filedialog.askopenfilenames(
-            title="Sélectionnez un ou plusieurs fichiers",
-            filetypes=[
+        paths = ask_open_files(
+            self,
+            "Sélectionnez un ou plusieurs fichiers (Ctrl/Maj pour multi-sélection)",
+            [
                 ("Fichiers audio/vidéo", "*.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav *.mp4 *.mkv *.webm *.mov *.avi"),
-                ("Tous les fichiers", "*.*"),
+                ("Tous les fichiers", "*"),
             ],
         )
         if not paths:

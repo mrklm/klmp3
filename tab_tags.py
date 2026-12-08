@@ -9,6 +9,8 @@ import tkinter as tk
 from dataclasses import dataclass
 from tkinter import ttk, filedialog, messagebox
 
+from file_dialogs import ask_open_files
+
 
 SUPPORTED_EXTS = (".mp3", ".m4a", ".mp4", ".flac", ".ogg", ".opus", ".wav", ".mkv", ".webm", ".aac")
 
@@ -351,18 +353,16 @@ class TagsTab:
     # ---------------- Sélection ----------------
 
     def pick_files(self):
-        paths = filedialog.askopenfilenames(
-            title="Sélectionner des fichiers audio (Ctrl/Maj pour multi-sélection)",
-            filetypes=[
+        paths = ask_open_files(
+            self.parent,
+            "Sélectionner des fichiers audio (Ctrl/Maj pour multi-sélection)",
+            [
                 ("Audio", "*.mp3 *.m4a *.mp4 *.flac *.ogg *.opus *.wav *.aac *.mkv *.webm"),
-                ("Tous les fichiers", "*.*"),
+                ("Tous les fichiers", "*"),
             ],
         )
         if not paths:
             return
-
-        if isinstance(paths, str):
-            paths = self.parent.tk.splitlist(paths)
 
         new_files = [os.path.abspath(p) for p in paths if _is_audio_file(p)]
         if not new_files:
