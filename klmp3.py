@@ -23,6 +23,7 @@ import tempfile
 from app_updates import find_update
 from audiomeans import is_audiomeans, resolve as resolve_audiomeans
 from web_podcast import resolve as resolve_web_podcast
+from playlist_ignore import ask_excluded, build_playlist_items, entries_from_info
 import threading
 import subprocess
 import random
@@ -644,6 +645,11 @@ class App(tk.Tk):
         self.download_mode_var = tk.StringVar(value=DL_MODE_SINGLE)
         self.playlist_limit_enabled_var = tk.BooleanVar(value=False)
         self.playlist_limit_n_var = tk.IntVar(value=50)
+        # Bouton « Ignorer » : titres exclus d'une playlist YouTube
+        # {"url": str, "excluded": set[int], "count": int} ou None
+        self._yt_ignore = None
+        self._yt_ignore_loading = False
+        self._run_playlist_items = None
         # UI vars
         self.outdir_var = tk.StringVar(value=default_outdir())
 
@@ -831,13 +837,18 @@ class App(tk.Tk):
         self.spin_playlist_limit = ttk.Spinbox(frm_dl, from_=2, to=1000, textvariable=self.playlist_limit_n_var, width=6)
         self.spin_playlist_limit.grid(row=0, column=3, sticky="w", padx=(8, 0))
         ttk.Label(frm_dl, text="fichiers").grid(row=0, column=4, sticky="w", padx=(6, 0))
-        
+
+        # Bouton « Ignorer » (playlist YouTube) : visible seulement en mode playlist
+        self.btn_ignore = ttk.Button(frm_dl, text="Ignorer", command=self._on_ignore_clicked)
+        self.btn_ignore.grid(row=0, column=5, sticky="w", padx=(18, 0))
+        self.url_var.trace_add("write", lambda *_: self._reset_yt_ignore_if_url_changed())
+
         self.chk_normalize = ttk.Checkbutton(
             frm_dl,
             text="Normaliser",
             variable=self.normalize_enabled_var
         )
-        self.chk_normalize.grid(row=0, column=5, sticky="w", padx=(18, 0))
+        self.chk_normalize.grid(row=0, column=6, sticky="w", padx=(18, 0))
 
 
         self._update_download_controls()
@@ -1684,6 +1695,122 @@ class App(tk.Tk):
         except Exception:
             pass
 
+        btn_ignore = getattr(self, "btn_ignore", None)
+        if btn_ignore is not None:
+            if in_playlist:
+                btn_ignore.grid()
+            else:
+                btn_ignore.grid_remove()
+            self._refresh_ignore_button()
+
+    # -------------- Playlist : bouton « Ignorer » ----------------
+
+    def _reset_yt_ignore_if_url_changed(self):
+        if self._yt_ignore and self._yt_ignore["url"] != self._get_active_url():
+            self._yt_ignore = None
+            self.log("🔄 Nouvelle URL : la sélection « Ignorer » est réinitialisée.")
+        self._refresh_ignore_button()
+
+    def _refresh_ignore_button(self):
+        btn = getattr(self, "btn_ignore", None)
+        if btn is None:
+            return
+        url = self._get_active_url()
+        n = len(self._yt_ignore["excluded"]) if self._yt_ignore else 0
+        if self._yt_ignore_loading:
+            text, state = "Chargement…", "disabled"
+        else:
+            text = f"Ignorer ({n})" if n else "Ignorer"
+            state = "normal" if (url and is_youtube(url)) else "disabled"
+        try:
+            btn.configure(text=text, state=state)
+        except Exception:
+            pass
+
+    def _playlist_fetch_limit(self) -> int:
+        if self.playlist_limit_enabled_var.get():
+            try:
+                return max(2, min(int(self.playlist_limit_n_var.get()), 1000))
+            except Exception:
+                pass
+        return 1000
+
+    def _on_ignore_clicked(self):
+        url = self._get_active_url()
+        if not (url and is_youtube(url)) or self._yt_ignore_loading:
+            return
+        limit = self._playlist_fetch_limit()
+        self._yt_ignore_loading = True
+        self._refresh_ignore_button()
+        self.log("📋 Récupération de la liste des titres de la playlist…")
+
+        def work():
+            try:
+                entries = self._fetch_playlist_entries(url, limit)
+                error = None if entries else "Aucun titre trouvé : cette URL n’est peut-être pas une playlist."
+            except Exception as e:
+                entries, error = [], f"Impossible de récupérer la playlist : {e}"
+            self.after(0, self._open_ignore_dialog, url, entries, error)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _fetch_playlist_entries(self, url: str, limit: int) -> list[tuple[int, str]]:
+        import yt_dlp  # type: ignore
+
+        ydl_opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "skip_download": True,
+            "extract_flat": "in_playlist",
+            "noplaylist": False,
+            "playlistend": limit,
+            "socket_timeout": 30,
+            "retries": 5,
+        }
+        runtime_path = getattr(self, "js_runtime_path", None)
+        if runtime_path:
+            ydl_opts["js_runtimes"] = {getattr(self, "js_runtime_name", "deno"): {"path": runtime_path}}
+            ydl_opts["remote_components"] = ["ejs:github"]
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False) or {}
+        return entries_from_info(info)
+
+    def _open_ignore_dialog(self, url: str, entries, error):
+        self._yt_ignore_loading = False
+        self._refresh_ignore_button()
+        if url != self._get_active_url():
+            return  # URL modifiée pendant le chargement
+        if error:
+            self.log("❌ " + error)
+            messagebox.showerror("Ignorer", error)
+            return
+
+        previous = self._yt_ignore["excluded"] if self._yt_ignore else set()
+        colors = THEMES.get(getattr(self, "current_theme_name", ""), {})
+        excluded = ask_excluded(self, entries, previous, colors)
+        if excluded is None or url != self._get_active_url():
+            return
+        excluded &= {index for index, _ in entries}
+        self._yt_ignore = {"url": url, "excluded": excluded, "count": len(entries)} if excluded else None
+        if excluded:
+            self.log(f"🚫 {len(excluded)} titre(s) ignoré(s) sur {len(entries)}.")
+        else:
+            self.log("✅ Aucun titre ignoré.")
+        self._refresh_ignore_button()
+
+    def _playlist_items_for_run(self, url: str, dl_mode: str, limit_on: bool, limit_n: int):
+        """Chaîne playlist_items yt-dlp tenant compte des titres ignorés, ou None."""
+        sel = self._yt_ignore
+        if dl_mode != DL_MODE_PLAYLIST or not sel or sel["url"] != url or not sel["excluded"]:
+            return None
+        if limit_on:
+            try:
+                count = max(2, min(int(limit_n), 1000))
+            except Exception:
+                count = sel["count"]
+            return build_playlist_items(sel["excluded"], count, open_end=False)
+        return build_playlist_items(sel["excluded"], sel["count"], open_end=True)
+
     def _ensure_playlist_subdir(self, base_outdir: str, url: str) -> str:
         """Crée un sous-dossier au nom de la playlist et renvoie son chemin (best effort)."""
         title = ""
@@ -1966,6 +2093,10 @@ class App(tk.Tk):
             limit_n = int(self.playlist_limit_n_var.get() or 0) if hasattr(self, "playlist_limit_n_var") else 0
         except Exception:
             limit_n = 0
+
+        self._run_playlist_items = self._playlist_items_for_run(u, dl_mode, limit_on, limit_n)
+        if self._run_playlist_items:
+            self.log(f"🚫 Titres ignorés : {len(self._yt_ignore['excluded'])} (renumérotation à la suite).")
 
         self.worker_thread = threading.Thread(
             target=self._worker_queue,
@@ -2389,9 +2520,11 @@ class App(tk.Tk):
                 if 1 <= n <= 99:
                     pad = 2
 
+            # Titres ignorés : numérotation à la suite (1..N) et non position d'origine
+            number_field = "playlist_autonumber" if self._run_playlist_items else "playlist_index"
             outtmpl = os.path.join(
                 url_outdir,
-                f"%(playlist_index)0{pad}d - %(title).200s.%(ext)s"
+                f"%({number_field})0{pad}d - %(title).200s.%(ext)s"
             )
         else:
             outtmpl = os.path.join(url_outdir, "%(title).200s.%(ext)s")
@@ -2733,6 +2866,8 @@ class App(tk.Tk):
                     n = 0
                 if 2 <= n <= 1000:
                     ydl_opts["playlistend"] = n
+            if dl_mode == DL_MODE_PLAYLIST and self._run_playlist_items:
+                ydl_opts["playlist_items"] = self._run_playlist_items
             # YouTube : cookies depuis le navigateur (selon choix utilisateur)
             if platform == "youtube":
                 token = (self.yt_browser_token_var.get().strip() if getattr(self, "yt_browser_token_var", None) else "") or "firefox"
@@ -2810,6 +2945,8 @@ class App(tk.Tk):
                         n = 0
                     if 2 <= n <= 1000:
                         cmd += ["--playlist-end", str(n)]
+                if self._run_playlist_items:
+                    cmd += ["--playlist-items", self._run_playlist_items]
             else:
                 cmd += ["--no-playlist"]
             # Cookies/JS runtime : pour YouTube, en single OU playlist

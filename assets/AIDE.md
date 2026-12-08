@@ -56,7 +56,11 @@ d’extraire le son de contenus en ligne.
 1. Coller l’URL d’une playlist  
 2. Activer le mode Playlist  
 3. (Optionnel) définir une limite  
-4. ▶️ Démarrer  
+4. (Optionnel, YouTube) « Ignorer » : décocher les titres à ne pas télécharger  
+5. ▶️ Démarrer  
+
+Avec « Ignorer », les titres restants sont numérotés à la suite (1, 2, 3…).
+La sélection est réinitialisée à chaque changement d’URL.
 
 Chaque élément est :  
 - téléchargé séparément 🔼  

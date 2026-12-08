@@ -14,6 +14,10 @@ Corrigé
 
 - Linux : sélection multiple de fichiers dans Métadonnées et Conversion, via le sélecteur natif (zenity ou kdialog), avec repli sur le dialogue Tk.
 
+Ajouté
+
+- Playlists YouTube : bouton « Ignorer » pour décocher des titres avant le téléchargement ; les titres restants sont numérotés à la suite.
+
 ---
 
 [2.10.9] – 2026-12-08
