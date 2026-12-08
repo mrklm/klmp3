@@ -24,6 +24,7 @@ from app_updates import find_update
 from audiomeans import is_audiomeans, resolve as resolve_audiomeans
 from web_podcast import resolve as resolve_web_podcast
 from playlist_ignore import ask_excluded, build_playlist_items, entries_from_info
+from download_tags import tags_for_file, write_tags
 import threading
 import subprocess
 import random
@@ -678,7 +679,10 @@ class App(tk.Tk):
         self.square_cover_var = tk.BooleanVar(value=True)
         self.track_from_filename_var = tk.BooleanVar(value=True)
         self.title_from_filename_var = tk.BooleanVar(value=True)
-        self.fetch_cover_var = tk.BooleanVar(value=False)  # décoché par défaut 
+        self.fetch_cover_var = tk.BooleanVar(value=False)  # décoché par défaut
+        # Options : intégrer les champs de l'onglet Métadonnées au téléchargement
+        self.embed_tags_download_var = tk.BooleanVar(value=False)
+        self._run_meta = None  # instantané pris au démarrage du téléchargement
 
         # UI refs
         self._logo_img = None  # keep ref
@@ -1168,12 +1172,24 @@ class App(tk.Tk):
         ).pack(side="left")
 
         row_m2 = ttk.Frame(frm_meta_auto)
-        row_m2.pack(fill="x", padx=10, pady=(0, 8))
+        row_m2.pack(fill="x", padx=10, pady=(0, 4))
         ttk.Checkbutton(
             row_m2,
             text="Titre = Nom du fichier",
             variable=self.title_from_filename_var
         ).pack(side="left")
+
+        row_m3 = ttk.Frame(frm_meta_auto)
+        row_m3.pack(fill="x", padx=10, pady=(0, 8))
+        ttk.Checkbutton(
+            row_m3,
+            text="Intégrer les métadonnées au téléchargement",
+            variable=self.embed_tags_download_var
+        ).pack(side="left")
+        ttk.Label(
+            row_m3,
+            text="(champs de l’onglet Métadonnées ; couverture si « Ajouter une couverture » est coché)"
+        ).pack(side="left", padx=(10, 0))
 
 
         # --- Mise à jour yt-dlp (pour l'utilisateur) ---
@@ -1798,6 +1814,62 @@ class App(tk.Tk):
             self.log("✅ Aucun titre ignoré.")
         self._refresh_ignore_button()
 
+    def _snapshot_download_meta(self):
+        """Instantané (thread principal) des métadonnées à intégrer, ou None."""
+        if not self.embed_tags_download_var.get():
+            return None
+        tab = self.tags_tab
+        fields = {
+            "track": tab.track_var.get(), "title": tab.title_var.get(),
+            "artist": tab.artist_var.get(), "album": tab.album_var.get(),
+            "year": tab.year_var.get(), "genre": tab.genre_var.get(),
+        }
+        meta = {
+            "fields": fields,
+            "title_from_filename": bool(self.title_from_filename_var.get()),
+            "track_from_filename": bool(self.track_from_filename_var.get()),
+            "cover": None,
+        }
+        if tab.enable_cover_var.get():
+            cover_path = tab.cover_path_var.get().strip()
+            if not cover_path or not os.path.isfile(cover_path):
+                raise ValueError("« Ajouter une couverture » est coché dans l’onglet Métadonnées :\n"
+                                 "veuillez choisir une image de couverture valide.")
+            tmp = tab._prepare_cover_tmp(cover_path, bool(tab.square_cover_var.get()))
+            try:
+                with open(tmp, "rb") as f:
+                    meta["cover"] = f.read()
+            finally:
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+
+        summary = [f"{k} = {v.strip()}" for k, v in fields.items()
+                   if v.strip() and not (k == "title" and meta["title_from_filename"])
+                   and not (k == "track" and meta["track_from_filename"])]
+        if meta["title_from_filename"]:
+            summary.append("titre = nom du fichier")
+        if meta["track_from_filename"]:
+            summary.append("n° = n° du fichier")
+        if meta["cover"]:
+            summary.append("couverture personnalisée")
+        self.log("🏷️ Métadonnées intégrées : " + (", ".join(summary) or "aucun champ renseigné"))
+        return meta
+
+    def _apply_download_meta(self, final_path: str) -> None:
+        meta = self._run_meta
+        if not meta or not final_path:
+            return
+        if meta["cover"]:
+            if self._embed_cover_into_audio(final_path, meta["cover"]):
+                self.log("🖼️ Couverture personnalisée : insérée")
+            else:
+                self.log("🖼️ Couverture personnalisée : format non géré (mp3/m4a uniquement)")
+        values = tags_for_file(final_path, meta["fields"], meta["title_from_filename"], meta["track_from_filename"])
+        ok, detail = write_tags(final_path, values)
+        self.log(("🏷️ Métadonnées : " if ok else "⚠️ Métadonnées non intégrées : ") + detail)
+
     def _playlist_items_for_run(self, url: str, dl_mode: str, limit_on: bool, limit_n: int):
         """Chaîne playlist_items yt-dlp tenant compte des titres ignorés, ou None."""
         sel = self._yt_ignore
@@ -2095,6 +2167,15 @@ class App(tk.Tk):
             limit_n = 0
 
         self._run_playlist_items = self._playlist_items_for_run(u, dl_mode, limit_on, limit_n)
+
+        try:
+            self._run_meta = self._snapshot_download_meta()
+        except Exception as e:
+            self.btn_start.configure(state="normal")
+            self.btn_stop.configure(state="disabled")
+            self.progress.stop()
+            messagebox.showerror("Métadonnées", str(e))
+            return
         if self._run_playlist_items:
             self.log(f"🚫 Titres ignorés : {len(self._yt_ignore['excluded'])} (renumérotation à la suite).")
 
@@ -2628,7 +2709,9 @@ class App(tk.Tk):
 
                         # --- Pochette YouTube (best effort) ---
             try:
-                if platform in ("youtube", "audiomeans", "web_podcast") and bool(self.fetch_cover_var.get()):
+                run_meta = getattr(self, "_run_meta", None)
+                custom_cover = bool(run_meta and run_meta["cover"])
+                if platform in ("youtube", "audiomeans", "web_podcast") and bool(self.fetch_cover_var.get()) and not custom_cover:
 
                     if self.stop_flag.is_set():
                         self.log("⏹️ Annulation demandée — arrêt avant récupération miniature…")
@@ -2692,6 +2775,10 @@ class App(tk.Tk):
                 except Exception:
                     pass
 
+
+            # Options : métadonnées de l'onglet Métadonnées (fin d'extraction + conversion)
+            if getattr(self, "_run_meta", None):
+                self._apply_download_meta(final_path)
 
             # Nettoyage fragments Twitch éventuels
             if platform == "twitch":

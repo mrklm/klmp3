@@ -213,6 +213,13 @@ Exemple :
 Ces options peuvent être désactivées dans l’onglet Options  
 pour saisir les valeurs manuellement.
 
+☐ Intégrer les métadonnées au téléchargement (décoché par défaut)  
+→ applique les champs de l’onglet Métadonnées aux fichiers téléchargés,  
+à la fin de l’extraction et de la conversion. Les champs vides ne remplacent rien.  
+→ si « Ajouter une couverture » est coché dans l’onglet Métadonnées,  
+cette couverture remplace la pochette YouTube (MP3 et M4A).  
+→ formats : MP3, M4A, FLAC, OGG, OPUS (WAV non pris en charge).
+
 ---
 
 🧠 En résumé (métadonnées)

@@ -17,6 +17,7 @@ Corrigé
 Ajouté
 
 - Playlists YouTube : bouton « Ignorer » pour décocher des titres avant le téléchargement ; les titres restants sont numérotés à la suite.
+- Options : « Intégrer les métadonnées au téléchargement » applique les champs de l’onglet Métadonnées (et sa couverture si cochée) aux fichiers téléchargés ; WAV non pris en charge.
 
 ---
 
