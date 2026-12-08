@@ -76,7 +76,8 @@ Une erreur réseau est signalée comme une vérification indisponible.
 
 Cette vérification dépend des informations de compatibilité publiées avec chaque
 release. Les variantes Intel High Sierra et Catalina sont disponibles et déclarées
-pour les versions testées : **10.13.6** et **10.15.8**, respectivement.
+pour les versions testées : **10.13.6** pour High Sierra, **10.15.8** à **11.7.10**
+(Big Sur) pour Catalina.
 
 La mise à jour de **yt-dlp** utilise un bouton distinct : le filtrage de compatibilité
 décrit ici concerne les paquets **KLMP3**. Sous macOS antérieur à 10.15, la mise
@@ -98,8 +99,8 @@ Version **2.10.10** : les paquets sont disponibles dans la
   
 - 🍎 **macOS Intel (x86_64)**
   - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
-  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64-catalina.dmg) : version validée et déclarée **10.15.8**.
-  - [High Sierra — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64-high-sierra.dmg) : version validée et déclarée **10.13.6**.
+  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64-catalina.dmg) : validée et déclarée de **10.15.8** à **11.7.10** (Big Sur).
+  - [High Sierra — DMG (v2.10.8)](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-high-sierra.dmg) : dernière version disponible pour High Sierra, validée et déclarée **10.13.6**.
 
 - 🪟 **Windows**  
   - [KLMP3-v2.10.10-windows-x86_64.zip](https://github.com/mrklm/klmp3/releases)
