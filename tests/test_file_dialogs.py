@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest import mock
 
@@ -28,7 +29,7 @@ class AskOpenFilesTests(unittest.TestCase):
             paths = file_dialogs.ask_open_files(FakeParent(), "Titre", FILETYPES)
         self.assertEqual(paths, ["/a/x.mp3", "/a/y y.flac"])
         self.assertNotIn("initialdir", dialog.call_args.kwargs)
-        self.assertEqual(file_dialogs._last_dir, "/a")
+        self.assertEqual(file_dialogs._last_dir, os.path.dirname(os.path.abspath("/a/x.mp3")))
 
     def test_tcl_string_result_is_split(self):
         with mock.patch.object(file_dialogs.filedialog, "askopenfilenames",

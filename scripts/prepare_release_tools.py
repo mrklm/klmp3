@@ -1,6 +1,7 @@
 """Download standalone tools for the three release targets (CI only)."""
 import argparse
 import io
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -53,7 +54,9 @@ def main():
         (target / 'yt-dlp.exe').write_bytes(download('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe'))
     else:
         for name in ['ffmpeg', 'ffprobe']:
-            unpack_binaries(f'https://evermeet.cx/ffmpeg/getrelease/{name}/zip', target, [name])
+            # evermeet.cx a supprimé /getrelease (HTTP 410) : l'API info donne le lien de l'archive
+            info = json.loads(download(f'https://evermeet.cx/ffmpeg/info/{name}/release'))
+            unpack_binaries(info['download']['zip']['url'], target, [name])
         deno_arch = 'x86_64-apple-darwin'
     suffix = '.exe' if args.target.startswith('windows') else ''
     unpack_binaries(f'https://github.com/denoland/deno/releases/latest/download/deno-{deno_arch}.zip', target, ['deno' + suffix])

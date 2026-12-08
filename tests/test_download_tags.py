@@ -102,6 +102,14 @@ class WriteTagsTests(unittest.TestCase):
         self.assertEqual(len(id3.getall("APIC")), 1)
         self.assertTrue(any(m.startswith("🏷️ Métadonnées intégrées") for m in logs))
 
+
+class NoFfmpegTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
     def test_disabled_option_gives_no_snapshot(self):
         from types import SimpleNamespace
         import klmp3 as app
