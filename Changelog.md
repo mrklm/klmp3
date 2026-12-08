@@ -12,7 +12,7 @@ Le format est inspiré de Keep a Changelog et le versionnement suit une logique 
 
 Corrigé
 
-- Linux : sélection multiple de fichiers dans Métadonnées et Conversion, via le sélecteur natif (zenity ou kdialog), avec repli sur le dialogue Tk.
+- Métadonnées et Conversion : dialogue de sélection unifié (multi-sélection par Ctrl/Maj + clic, dernier dossier mémorisé, fichiers sans extension visibles).
 
 Ajouté
 
