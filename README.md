@@ -1,4 +1,4 @@
-![Version](https://img.shields.io/badge/version-2.10.10-blue)
+![Version](https://img.shields.io/badge/version-2.10.11-blue)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
@@ -90,20 +90,20 @@ pour mettre à jour cet outil.
 
 ## 💾 Applications standalone (recommandé)
 
-Version **2.10.10** : les paquets sont disponibles dans la
-[release v2.10.10](https://github.com/mrklm/klmp3/releases/tag/v2.10.10).
+Version **2.10.11** : les paquets sont disponibles dans la
+[release v2.10.11](https://github.com/mrklm/klmp3/releases/tag/v2.10.11).
 
 - 🐧 **Linux**
-  - [KLMP3-2.10.10-linux-x86_64.AppImage](https://github.com/mrklm/klmp3/releases)
-  - [KLMP3-2.10.10-linux-x86_64.tar.gz](https://github.com/mrklm/klmp3/releases)
+  - [KLMP3-2.10.11-linux-x86_64.AppImage](https://github.com/mrklm/klmp3/releases)
+  - [KLMP3-2.10.11-linux-x86_64.tar.gz](https://github.com/mrklm/klmp3/releases)
   
 - 🍎 **macOS Intel (x86_64)**
-  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
-  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.10/KLMP3-2.10.10-macOS-x86_64-catalina.dmg) : validée et déclarée de **10.15.8** à **14.8.7** (testée sous Catalina, Big Sur et Sonoma).
+  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.11/KLMP3-2.10.11-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
+  - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.11/KLMP3-2.10.11-macOS-x86_64-catalina.dmg) : validée et déclarée de **10.15.8** à **14.8.7** (testée sous Catalina, Big Sur et Sonoma).
   - [High Sierra — DMG (v2.10.8)](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-high-sierra.dmg) : dernière version disponible pour High Sierra, validée et déclarée **10.13.6**.
 
 - 🪟 **Windows**  
-  - [KLMP3-v2.10.10-windows-x86_64.zip](https://github.com/mrklm/klmp3/releases)
+  - [KLMP3-v2.10.11-windows-x86_64.zip](https://github.com/mrklm/klmp3/releases)
 
 ---         
 

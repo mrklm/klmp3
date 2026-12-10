@@ -144,6 +144,7 @@ python -m PyInstaller \
   --add-data "tools:tools" \
   --collect-all PIL \
   --collect-all yt_dlp \
+  --collect-all yt_dlp_ejs \
   --collect-submodules yt_dlp \
   --collect-all certifi \
   "$MAIN_PY"

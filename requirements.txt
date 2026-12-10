@@ -1,6 +1,7 @@
 # --- Runtime / Dev dependencies for KLMP3 ---
 
 yt-dlp>=2024.01.01
+yt-dlp-ejs  # scripts de résolution des contrôles YouTube (n/sig) via Deno/QuickJS
 certifi>=2024.01.01
 Pillow>=9.0.0
 mutagen

@@ -128,6 +128,7 @@ pyinstaller \
   --add-binary "${TOOLS_DIR}/ffprobe:${TOOLS_DIR}" \
   --add-binary "${TOOLS_DIR}/qjs:${TOOLS_DIR}" \
   --collect-all yt_dlp \
+  --collect-all yt_dlp_ejs \
   --collect-submodules yt_dlp \
   --collect-all certifi \
   "${PY_FILE}"
@@ -137,6 +138,14 @@ if [[ ! -d "$APP_PATH" ]]; then
   echo "❌ Build failed: ${APP_PATH} not found"
   exit 1
 fi
+
+# --- Version affichée par le Finder (PyInstaller laisse 0.0.0) ---
+PLIST="${APP_PATH}/Contents/Info.plist"
+plutil -replace CFBundleShortVersionString -string "${VERSION}" "$PLIST"
+plutil -replace CFBundleVersion -string "${VERSION}" "$PLIST"
+# Info.plist modifié : nouvelle signature ad hoc du bundle
+codesign --force --sign - "$APP_PATH"
+echo "✅ Info.plist : version ${VERSION}"
 
 # --- Sanity checks inside bundle ---
 BUNDLE_TOOLS="dist/${APP_NAME}.app/Contents/Frameworks/${TOOLS_DIR}"

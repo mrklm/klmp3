@@ -8,7 +8,13 @@ Le format est inspiré de Keep a Changelog et le versionnement suit une logique 
 
 ---
 
-[Non publié]
+[2.10.11] – 2026-12-10
+
+Corrigé
+
+- macOS (variante Catalina) : clics parfois ignorés sous Big Sur et Sonoma ; build passé à Python 3.12 (Tk corrigé).
+- macOS : la version de l’app s’affiche dans le Finder (au lieu de 0.0.0).
+- YouTube : yt-dlp-ejs intégré aux paquets ; les contrôles anti-robot sont résolus sans mise à jour préalable de yt-dlp.
 
 Ajouté
 
