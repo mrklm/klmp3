@@ -98,7 +98,7 @@ Version **2.10.11** : les paquets sont disponibles dans la
   - [KLMP3-2.10.11-linux-x86_64.tar.gz](https://github.com/mrklm/klmp3/releases)
   
 - 🍎 **macOS Intel (x86_64)**
-  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.11/KLMP3-2.10.11-macOS-x86_64.dmg) : minimum déclaré **15.7.9**.
+  - [macOS moderne — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.11/KLMP3-2.10.11-macOS-x86_64.dmg) : minimum déclaré **15.8.3**.
   - [Catalina — DMG](https://github.com/mrklm/klmp3/releases/download/v2.10.11/KLMP3-2.10.11-macOS-x86_64-catalina.dmg) : validée et déclarée de **10.15.8** à **14.8.7** (testée sous Catalina, Big Sur et Sonoma).
   - [High Sierra — DMG (v2.10.8)](https://github.com/mrklm/klmp3/releases/download/v2.10.8/KLMP3-2.10.8-macOS-x86_64-high-sierra.dmg) : dernière version disponible pour High Sierra, validée et déclarée **10.13.6**.
 
