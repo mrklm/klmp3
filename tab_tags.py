@@ -44,8 +44,43 @@ def _dedupe_outpath(outdir: str, filename: str) -> str:
 
 
 def _cover_supported_for(path: str) -> bool:
+    """Pochette insérée par ffmpeg (flux image attaché)."""
     p = path.lower()
     return p.endswith(".mp3") or p.endswith(".m4a") or p.endswith(".mp4") or p.endswith(".flac")
+
+
+def _cover_via_mutagen(path: str) -> bool:
+    """OGG/Opus : ffmpeg ne sait pas y attacher d'image, mutagen l'écrit après coup."""
+    return path.lower().endswith((".ogg", ".opus"))
+
+
+def flac_picture(jpeg_bytes: bytes):
+    """Bloc image FLAC (aussi utilisé, encodé en base64, par OGG/Opus)."""
+    import io
+    from mutagen.flac import Picture
+    from PIL import Image
+    pic = Picture()
+    pic.type = 3  # couverture (recto)
+    pic.mime = "image/jpeg"
+    pic.desc = "Cover"
+    pic.data = jpeg_bytes
+    try:
+        with Image.open(io.BytesIO(jpeg_bytes)) as im:
+            pic.width, pic.height = im.size
+        pic.depth = 24
+    except Exception:
+        pass
+    return pic
+
+
+def embed_ogg_cover(path: str, jpeg_bytes: bytes) -> None:
+    """Insère la pochette (METADATA_BLOCK_PICTURE) dans un fichier OGG Vorbis ou Opus."""
+    import base64
+    from mutagen.oggopus import OggOpus
+    from mutagen.oggvorbis import OggVorbis
+    audio = OggOpus(path) if path.lower().endswith(".opus") else OggVorbis(path)
+    audio["metadata_block_picture"] = [base64.b64encode(flac_picture(jpeg_bytes).write()).decode("ascii")]
+    audio.save()
 
 
 def _extract_track_and_title_from_filename(path: str) -> tuple[str, str, str]:
@@ -559,7 +594,8 @@ class TagsTab:
                 cmd = [ffmpeg, "-y", "-hide_banner", "-i", in_path]
 
                 use_cover = bool(cover_tmp) and _cover_supported_for(in_path)
-                if cover_tmp and not _cover_supported_for(in_path):
+                ogg_cover = bool(cover_tmp) and _cover_via_mutagen(in_path)
+                if cover_tmp and not use_cover and not ogg_cover:
                     app_log(f"⚠️ Couverture ignorée (format non supporté) : {base}")
 
                 if use_cover:
@@ -604,6 +640,12 @@ class TagsTab:
                     if p.returncode != 0:
                         app_log("❌ ffmpeg a échoué : " + (p.stderr.strip() or "Erreur inconnue"))
                     else:
+                        if ogg_cover:
+                            try:
+                                with open(cover_tmp, "rb") as f:
+                                    embed_ogg_cover(out_path, f.read())
+                            except Exception as e:
+                                app_log(f"⚠️ Couverture non insérée : {base} ({e})")
                         app_log("✅ OK : " + os.path.basename(out_path))
                 except Exception as e:
                     app_log(f"❌ Exception ffmpeg : {e}")

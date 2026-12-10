@@ -13,8 +13,6 @@ Notes:
 - Interface en français avec vouvoiement (préférence utilisateur)
 """
 
-import base64
-import io
 import os
 import re
 import urllib.parse
@@ -39,7 +37,7 @@ import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from ffmpeg_locator import find_ffmpeg_tools_first
-from tab_tags import TagsTab
+from tab_tags import TagsTab, embed_ogg_cover, flac_picture
 from tab_help import HelpTab
 from tab_convert import ConvertTab
 
@@ -50,9 +48,7 @@ from io import BytesIO
 # Pochette (insertion tags)
 from mutagen.id3 import ID3, APIC
 from mutagen.mp4 import MP4, MP4Cover
-from mutagen.flac import FLAC, Picture
-from mutagen.oggopus import OggOpus
-from mutagen.oggvorbis import OggVorbis
+from mutagen.flac import FLAC
 
 # --- YouTube cookies-from-browser: labels for UI/log ---
 YTB_BROWSER_TOKEN_TO_LABEL = {
@@ -2032,27 +2028,15 @@ class App(tk.Tk):
                 audio.save()
                 return True
 
-            elif ext in (".flac", ".ogg", ".opus"):
-                pic = Picture()
-                pic.type = 3  # couverture (recto)
-                pic.mime = "image/jpeg"
-                pic.desc = "Cover"
-                pic.data = jpeg_bytes
-                try:
-                    with Image.open(io.BytesIO(jpeg_bytes)) as im:
-                        pic.width, pic.height = im.size
-                    pic.depth = 24
-                except Exception:
-                    pass
-                if ext == ".flac":
-                    audio = FLAC(filepath)
-                    audio.clear_pictures()
-                    audio.add_picture(pic)
-                else:
-                    # Ogg Vorbis / Opus : image en base64 dans METADATA_BLOCK_PICTURE
-                    audio = OggOpus(filepath) if ext == ".opus" else OggVorbis(filepath)
-                    audio["metadata_block_picture"] = [base64.b64encode(pic.write()).decode("ascii")]
+            elif ext == ".flac":
+                audio = FLAC(filepath)
+                audio.clear_pictures()
+                audio.add_picture(flac_picture(jpeg_bytes))
                 audio.save()
+                return True
+
+            elif ext in (".ogg", ".opus"):
+                embed_ogg_cover(filepath, jpeg_bytes)
                 return True
 
             return False

@@ -134,6 +134,36 @@ class WriteTagsTests(unittest.TestCase):
                 self.assertEqual(AudioFile(path, easy=True)["artist"], ["A"])
 
 
+    def test_tags_tab_cover_all_formats(self):
+        import threading
+        from types import SimpleNamespace
+        from PIL import Image
+        from tab_tags import TagsTab, _TagPlan
+
+        cover = os.path.join(self.tmp, "img.png")
+        Image.new("RGB", (40, 20), "red").save(cover)
+        files = [self._make(ext) for ext in CODECS]
+        outdir = os.path.join(self.tmp, "out")
+        os.makedirs(outdir)
+        logs = []
+        tab = SimpleNamespace(files=files, stop_flag=threading.Event(),
+                              app=SimpleNamespace(log=logs.append),
+                              parent=SimpleNamespace(after=lambda *a: None))
+        tab._prepare_cover_tmp = TagsTab._prepare_cover_tmp.__get__(tab)
+        TagsTab._worker_apply(tab, FFMPEG, outdir, _TagPlan("", "", "Artiste", "", "", ""),
+                              True, True, cover, True, True, True)
+        for path in files:
+            out = os.path.join(outdir, os.path.basename(path))
+            with self.subTest(ext=os.path.splitext(out)[1]):
+                audio = AudioFile(out)
+                has_pic = bool(getattr(audio, "pictures", None)) \
+                    or "metadata_block_picture" in (audio.tags or {}) \
+                    or "covr" in (audio.tags or {}) \
+                    or bool(audio.tags and audio.tags.getall("APIC") if hasattr(audio.tags, "getall") else False)
+                self.assertTrue(has_pic, logs)
+                self.assertEqual(AudioFile(out, easy=True)["artist"], ["Artiste"])
+
+
 class NoFfmpegTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

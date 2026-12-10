@@ -170,6 +170,7 @@ Année 📅
 2. Choisir une image (JPG / PNG)  
 3. Appliquer les métadonnées  
 
+Formats : MP3, M4A, FLAC, OGG, OPUS.  
 Avec plusieurs fichiers, la couverture est aussi enregistrée en cover.jpg  
 dans le dossier de sortie.
 

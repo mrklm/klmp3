@@ -12,7 +12,7 @@ Le format est inspiré de Keep a Changelog et le versionnement suit une logique 
 
 Ajouté
 
-- Pochette : insertion aussi en FLAC, OGG et Opus (téléchargement et couverture personnalisée).
+- Pochette : insertion aussi en FLAC, OGG et Opus (téléchargement), et en OGG et Opus dans l’onglet Métadonnées.
 
 ---
 
