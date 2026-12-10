@@ -103,6 +103,37 @@ class WriteTagsTests(unittest.TestCase):
         self.assertTrue(any(m.startswith("🏷️ Métadonnées intégrées") for m in logs))
 
 
+    def test_cover_embedded_then_tags_keep_it(self):
+        import io
+        from types import SimpleNamespace
+        from PIL import Image
+        import klmp3 as app
+
+        buf = io.BytesIO()
+        Image.new("RGB", (30, 20), "blue").save(buf, "JPEG")
+        fake = SimpleNamespace(log=lambda m: None)
+        embed = app.App._embed_cover_into_audio.__get__(fake)
+        for ext in CODECS:
+            with self.subTest(ext=ext):
+                path = self._make(ext)
+                self.assertTrue(embed(path, buf.getvalue()))
+                ok, _ = write_tags(path, {"artist": "A"})
+                self.assertTrue(ok)
+                audio = AudioFile(path)
+                if ext == ".mp3":
+                    pics = [f.data for f in audio.tags.getall("APIC")]
+                elif ext == ".m4a":
+                    pics = [bytes(c) for c in audio.tags["covr"]]
+                elif ext == ".flac":
+                    pics = [p.data for p in audio.pictures]
+                else:
+                    import base64
+                    from mutagen.flac import Picture
+                    pics = [Picture(base64.b64decode(v)).data for v in audio["metadata_block_picture"]]
+                self.assertEqual(pics, [buf.getvalue()])
+                self.assertEqual(AudioFile(path, easy=True)["artist"], ["A"])
+
+
 class NoFfmpegTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

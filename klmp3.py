@@ -13,6 +13,8 @@ Notes:
 - Interface en français avec vouvoiement (préférence utilisateur)
 """
 
+import base64
+import io
 import os
 import re
 import urllib.parse
@@ -48,6 +50,9 @@ from io import BytesIO
 # Pochette (insertion tags)
 from mutagen.id3 import ID3, APIC
 from mutagen.mp4 import MP4, MP4Cover
+from mutagen.flac import FLAC, Picture
+from mutagen.oggopus import OggOpus
+from mutagen.oggvorbis import OggVorbis
 
 # --- YouTube cookies-from-browser: labels for UI/log ---
 YTB_BROWSER_TOKEN_TO_LABEL = {
@@ -1893,7 +1898,7 @@ class App(tk.Tk):
             if self._embed_cover_into_audio(final_path, meta["cover"]):
                 self.log("🖼️ Couverture personnalisée : insérée")
             else:
-                self.log("🖼️ Couverture personnalisée : format non géré (mp3/m4a uniquement)")
+                self.log("🖼️ Couverture personnalisée : format non géré (mp3, m4a, flac, ogg, opus uniquement)")
         values = tags_for_file(final_path, meta["fields"], meta["title_from_filename"], meta["track_from_filename"])
         ok, detail = write_tags(final_path, values)
         self.log(("🏷️ Métadonnées : " if ok else "⚠️ Métadonnées non intégrées : ") + detail)
@@ -2004,7 +2009,7 @@ class App(tk.Tk):
 
 
     def _embed_cover_into_audio(self, filepath: str, jpeg_bytes: bytes) -> bool:
-        """Insère une pochette JPEG dans un fichier audio (MP3 ou M4A)."""
+        """Insère une pochette JPEG dans un fichier audio (MP3, M4A, FLAC, OGG, Opus)."""
         try:
             ext = os.path.splitext(filepath)[1].lower()
 
@@ -2024,6 +2029,29 @@ class App(tk.Tk):
             elif ext in (".m4a", ".mp4"):
                 audio = MP4(filepath)
                 audio["covr"] = [MP4Cover(jpeg_bytes, imageformat=MP4Cover.FORMAT_JPEG)]
+                audio.save()
+                return True
+
+            elif ext in (".flac", ".ogg", ".opus"):
+                pic = Picture()
+                pic.type = 3  # couverture (recto)
+                pic.mime = "image/jpeg"
+                pic.desc = "Cover"
+                pic.data = jpeg_bytes
+                try:
+                    with Image.open(io.BytesIO(jpeg_bytes)) as im:
+                        pic.width, pic.height = im.size
+                    pic.depth = 24
+                except Exception:
+                    pass
+                if ext == ".flac":
+                    audio = FLAC(filepath)
+                    audio.clear_pictures()
+                    audio.add_picture(pic)
+                else:
+                    # Ogg Vorbis / Opus : image en base64 dans METADATA_BLOCK_PICTURE
+                    audio = OggOpus(filepath) if ext == ".opus" else OggVorbis(filepath)
+                    audio["metadata_block_picture"] = [base64.b64encode(pic.write()).decode("ascii")]
                 audio.save()
                 return True
 
@@ -2776,7 +2804,7 @@ class App(tk.Tk):
                                 if ok_cover:
                                     self.log("🖼️ Pochette : insérée dans le fichier")
                                 else:
-                                    self.log("🖼️ Pochette : format non géré (mp3/m4a uniquement)")
+                                    self.log("🖼️ Pochette : format non géré (mp3, m4a, flac, ogg, opus uniquement)")
                             except Exception as e:
                                 self.log(f"🖼️ Pochette : échec insertion ({e})")
 

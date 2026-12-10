@@ -240,7 +240,7 @@ pour saisir les valeurs manuellement.
 → applique les champs de l’onglet Métadonnées aux fichiers téléchargés,  
 à la fin de l’extraction et de la conversion. Les champs vides ne remplacent rien.  
 → si « Ajouter une couverture » est coché dans l’onglet Métadonnées,  
-cette couverture remplace la pochette YouTube (MP3 et M4A).  
+cette couverture remplace la pochette YouTube (MP3, M4A, FLAC, OGG, OPUS).  
 → pour une playlist ou une série, la pochette est aussi conservée en cover.jpg  
 à la racine du dossier (pas pour un fichier seul).  
 → formats : MP3, M4A, FLAC, OGG, OPUS (WAV non pris en charge).

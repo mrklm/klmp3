@@ -8,6 +8,14 @@ Le format est inspiré de Keep a Changelog et le versionnement suit une logique 
 
 ---
 
+[Non publié]
+
+Ajouté
+
+- Pochette : insertion aussi en FLAC, OGG et Opus (téléchargement et couverture personnalisée).
+
+---
+
 [2.10.10] – 2026-12-08
 
 Corrigé
